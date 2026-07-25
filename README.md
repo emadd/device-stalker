@@ -1,5 +1,12 @@
 # device-stalker
 
+> **⚠️ Work in progress / concept.** This is an exploration, not a finished
+> tool. The coordinate-only path works and has been used in anger; the
+> screenshot path is rough, and the design is still moving. Expect breaking
+> changes, unimplemented platforms, and sharp edges. Treat everything below as
+> a lab notebook — a record of what has been tried and what was learned — rather
+> than a stable API.
+
 **Watch someone use their own app, live, from a terminal.**
 
 Every tap they make arrives on a local socket the instant it happens — optionally
