@@ -1,0 +1,324 @@
+{
+  "video": "session.mp4",
+  "clock": "2 anchors over 301.1s, rate 0.999986 (-4ms drift across the session)",
+  "slates_device_t": [
+    476469.2377,
+    476770.3251
+  ],
+  "slates_video_t": [
+    0.6167,
+    301.7
+  ],
+  "screen": {
+    "w": 402.0,
+    "h": 874.0,
+    "scale": 3.0
+  },
+  "offsets": [
+    -0.15,
+    0.1,
+    0.4,
+    0.9
+  ],
+  "taps": [
+    {
+      "index": 1,
+      "x": 121.0,
+      "y": 593.0,
+      "device_t": 476569.1719,
+      "video_t": 100.5495,
+      "frames": {
+        "-0.15": "frames/tap-001_-0.15s.png",
+        "+0.10": "frames/tap-001_+0.10s.png",
+        "+0.40": "frames/tap-001_+0.40s.png",
+        "+0.90": "frames/tap-001_+0.90s.png"
+      }
+    },
+    {
+      "index": 2,
+      "x": 124.0,
+      "y": 821.0,
+      "device_t": 476570.0546,
+      "video_t": 101.4322,
+      "frames": {
+        "-0.15": "frames/tap-002_-0.15s.png",
+        "+0.10": "frames/tap-002_+0.10s.png",
+        "+0.40": "frames/tap-002_+0.40s.png",
+        "+0.90": "frames/tap-002_+0.90s.png"
+      }
+    },
+    {
+      "index": 3,
+      "x": 202.0,
+      "y": 811.0,
+      "device_t": 476571.8303,
+      "video_t": 103.2079,
+      "frames": {
+        "-0.15": "frames/tap-003_-0.15s.png",
+        "+0.10": "frames/tap-003_+0.10s.png",
+        "+0.40": "frames/tap-003_+0.40s.png",
+        "+0.90": "frames/tap-003_+0.90s.png"
+      }
+    },
+    {
+      "index": 4,
+      "x": 290.0,
+      "y": 815.0,
+      "device_t": 476573.8794,
+      "video_t": 105.257,
+      "frames": {
+        "-0.15": "frames/tap-004_-0.15s.png",
+        "+0.10": "frames/tap-004_+0.10s.png",
+        "+0.40": "frames/tap-004_+0.40s.png",
+        "+0.90": "frames/tap-004_+0.90s.png"
+      }
+    },
+    {
+      "index": 5,
+      "x": 70.0,
+      "y": 170.0,
+      "device_t": 476576.3454,
+      "video_t": 107.7229,
+      "frames": {
+        "-0.15": "frames/tap-005_-0.15s.png",
+        "+0.10": "frames/tap-005_+0.10s.png",
+        "+0.40": "frames/tap-005_+0.40s.png",
+        "+0.90": "frames/tap-005_+0.90s.png"
+      }
+    },
+    {
+      "index": 6,
+      "x": 53.0,
+      "y": 280.0,
+      "device_t": 476577.3287,
+      "video_t": 108.7062,
+      "frames": {
+        "-0.15": "frames/tap-006_-0.15s.png",
+        "+0.10": "frames/tap-006_+0.10s.png",
+        "+0.40": "frames/tap-006_+0.40s.png",
+        "+0.90": "frames/tap-006_+0.90s.png"
+      }
+    },
+    {
+      "index": 7,
+      "x": 45.0,
+      "y": 283.0,
+      "device_t": 476579.6885,
+      "video_t": 111.066,
+      "frames": {
+        "-0.15": "frames/tap-007_-0.15s.png",
+        "+0.10": "frames/tap-007_+0.10s.png",
+        "+0.40": "frames/tap-007_+0.40s.png",
+        "+0.90": "frames/tap-007_+0.90s.png"
+      }
+    },
+    {
+      "index": 8,
+      "x": 67.0,
+      "y": 279.0,
+      "device_t": 476580.3546,
+      "video_t": 111.7321,
+      "frames": {
+        "-0.15": "frames/tap-008_-0.15s.png",
+        "+0.10": "frames/tap-008_+0.10s.png",
+        "+0.40": "frames/tap-008_+0.40s.png",
+        "+0.90": "frames/tap-008_+0.90s.png"
+      }
+    },
+    {
+      "index": 9,
+      "x": 77.0,
+      "y": 285.0,
+      "device_t": 476580.7961,
+      "video_t": 112.1736,
+      "frames": {
+        "-0.15": "frames/tap-009_-0.15s.png",
+        "+0.10": "frames/tap-009_+0.10s.png",
+        "+0.40": "frames/tap-009_+0.40s.png",
+        "+0.90": "frames/tap-009_+0.90s.png"
+      }
+    },
+    {
+      "index": 10,
+      "x": 195.0,
+      "y": 375.0,
+      "device_t": 476582.1627,
+      "video_t": 113.5401,
+      "frames": {
+        "-0.15": "frames/tap-010_-0.15s.png",
+        "+0.10": "frames/tap-010_+0.10s.png",
+        "+0.40": "frames/tap-010_+0.40s.png",
+        "+0.90": "frames/tap-010_+0.90s.png"
+      }
+    },
+    {
+      "index": 11,
+      "x": 299.0,
+      "y": 378.0,
+      "device_t": 476583.3298,
+      "video_t": 114.7072,
+      "frames": {
+        "-0.15": "frames/tap-011_-0.15s.png",
+        "+0.10": "frames/tap-011_+0.10s.png",
+        "+0.40": "frames/tap-011_+0.40s.png",
+        "+0.90": "frames/tap-011_+0.90s.png"
+      }
+    },
+    {
+      "index": 12,
+      "x": 120.0,
+      "y": 494.0,
+      "device_t": 476585.3548,
+      "video_t": 116.7322,
+      "frames": {
+        "-0.15": "frames/tap-012_-0.15s.png",
+        "+0.10": "frames/tap-012_+0.10s.png",
+        "+0.40": "frames/tap-012_+0.40s.png",
+        "+0.90": "frames/tap-012_+0.90s.png"
+      }
+    },
+    {
+      "index": 13,
+      "x": 123.0,
+      "y": 535.0,
+      "device_t": 476590.0456,
+      "video_t": 121.4229,
+      "frames": {
+        "-0.15": "frames/tap-013_-0.15s.png",
+        "+0.10": "frames/tap-013_+0.10s.png",
+        "+0.40": "frames/tap-013_+0.40s.png",
+        "+0.90": "frames/tap-013_+0.90s.png"
+      }
+    },
+    {
+      "index": 14,
+      "x": 67.0,
+      "y": 522.0,
+      "device_t": 476591.5287,
+      "video_t": 122.906,
+      "frames": {
+        "-0.15": "frames/tap-014_-0.15s.png",
+        "+0.10": "frames/tap-014_+0.10s.png",
+        "+0.40": "frames/tap-014_+0.40s.png",
+        "+0.90": "frames/tap-014_+0.90s.png"
+      }
+    },
+    {
+      "index": 15,
+      "x": 277.0,
+      "y": 612.0,
+      "device_t": 476594.1179,
+      "video_t": 125.4952,
+      "frames": {
+        "-0.15": "frames/tap-015_-0.15s.png",
+        "+0.10": "frames/tap-015_+0.10s.png",
+        "+0.40": "frames/tap-015_+0.40s.png",
+        "+0.90": "frames/tap-015_+0.90s.png"
+      }
+    },
+    {
+      "index": 16,
+      "x": 189.0,
+      "y": 722.0,
+      "device_t": 476595.9473,
+      "video_t": 127.3246,
+      "frames": {
+        "-0.15": "frames/tap-016_-0.15s.png",
+        "+0.10": "frames/tap-016_+0.10s.png",
+        "+0.40": "frames/tap-016_+0.40s.png",
+        "+0.90": "frames/tap-016_+0.90s.png"
+      }
+    },
+    {
+      "index": 17,
+      "x": 49.0,
+      "y": 727.0,
+      "device_t": 476597.6553,
+      "video_t": 129.0325,
+      "frames": {
+        "-0.15": "frames/tap-017_-0.15s.png",
+        "+0.10": "frames/tap-017_+0.10s.png",
+        "+0.40": "frames/tap-017_+0.40s.png",
+        "+0.90": "frames/tap-017_+0.90s.png"
+      }
+    },
+    {
+      "index": 18,
+      "x": 241.0,
+      "y": 679.0,
+      "device_t": 476598.8717,
+      "video_t": 130.2489,
+      "frames": {
+        "-0.15": "frames/tap-018_-0.15s.png",
+        "+0.10": "frames/tap-018_+0.10s.png",
+        "+0.40": "frames/tap-018_+0.40s.png",
+        "+0.90": "frames/tap-018_+0.90s.png"
+      }
+    },
+    {
+      "index": 19,
+      "x": 125.0,
+      "y": 749.0,
+      "device_t": 476600.9631,
+      "video_t": 132.3403,
+      "frames": {
+        "-0.15": "frames/tap-019_-0.15s.png",
+        "+0.10": "frames/tap-019_+0.10s.png",
+        "+0.40": "frames/tap-019_+0.40s.png",
+        "+0.90": "frames/tap-019_+0.90s.png"
+      }
+    },
+    {
+      "index": 20,
+      "x": 39.0,
+      "y": 92.0,
+      "device_t": 476602.2538,
+      "video_t": 133.631,
+      "frames": {
+        "-0.15": "frames/tap-020_-0.15s.png",
+        "+0.10": "frames/tap-020_+0.10s.png",
+        "+0.40": "frames/tap-020_+0.40s.png",
+        "+0.90": "frames/tap-020_+0.90s.png"
+      }
+    },
+    {
+      "index": 21,
+      "x": 108.0,
+      "y": 816.0,
+      "device_t": 476618.3456,
+      "video_t": 149.7226,
+      "frames": {
+        "-0.15": "frames/tap-021_-0.15s.png",
+        "+0.10": "frames/tap-021_+0.10s.png",
+        "+0.40": "frames/tap-021_+0.40s.png",
+        "+0.90": "frames/tap-021_+0.90s.png"
+      }
+    },
+    {
+      "index": 22,
+      "x": 194.0,
+      "y": 817.0,
+      "device_t": 476768.3122,
+      "video_t": 299.6871,
+      "frames": {
+        "-0.15": "frames/tap-022_-0.15s.png",
+        "+0.10": "frames/tap-022_+0.10s.png",
+        "+0.40": "frames/tap-022_+0.40s.png",
+        "+0.90": "frames/tap-022_+0.90s.png"
+      }
+    },
+    {
+      "index": 23,
+      "x": 93.0,
+      "y": 494.0,
+      "device_t": 476770.1152,
+      "video_t": 301.4901,
+      "frames": {
+        "-0.15": "frames/tap-023_-0.15s.png",
+        "+0.10": "frames/tap-023_+0.10s.png",
+        "+0.40": "frames/tap-023_+0.40s.png",
+        "+0.90": "frames/tap-023_+0.90s.png"
+      }
+    }
+  ]
+}

@@ -49,13 +49,23 @@ struct RegressionView: View {
                         }
                     }
 
+                    // A real label, and no `.labelsHidden()`. The first version
+                    // was `Toggle("", isOn:).labelsHidden()`, which rendered a
+                    // perfectly normal-looking switch that could not be tapped
+                    // at all — an empty label plus labelsHidden leaves the
+                    // control's interactive region collapsed even though it
+                    // still draws. Found by this very tool: the tap stream showed
+                    // four touches landing dead on the switch with the counter
+                    // never moving, which is precisely the "looks tappable, isn't"
+                    // failure that is invisible in a screenshot.
                     Panel(title: "toggle") {
                         HStack {
-                            Toggle("", isOn: $toggleOn)
-                                .labelsHidden()
-                                .onChange(of: toggleOn) { _, _ in toggleFlips += 1 }
-                                .accessibilityIdentifier("regression.toggle")
-                            Spacer()
+                            Toggle(isOn: $toggleOn) {
+                                Text("flip me")
+                                    .font(.system(size: 15, design: .monospaced))
+                            }
+                            .onChange(of: toggleOn) { _, _ in toggleFlips += 1 }
+                            .accessibilityIdentifier("regression.toggle")
                             Counter(toggleFlips)
                         }
                     }

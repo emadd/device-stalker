@@ -183,8 +183,31 @@ public enum DeviceStalker {
         return 51820
     }()
 
+    /// Set `DEVICE_STALKER_DISABLE=1` to make `activate()` a no-op without
+    /// rebuilding.
+    ///
+    /// This exists for one specific question, which will come up: *"is
+    /// device-stalker breaking my app?"* The whole justification for the
+    /// swizzle over a UI-framework gesture is that it cannot perturb event
+    /// handling — but that is a claim, and the failure it replaced (a control
+    /// several layers away silently ceasing to respond) is invisible until you
+    /// look for it. A/B-ing the instrumentation on the *same build* is the only
+    /// way to answer it cleanly; rebuilding changes too much at once.
+    ///
+    ///     SIMCTL_CHILD_DEVICE_STALKER_DISABLE=1 xcrun simctl launch <udid> <id>
+    ///
+    /// If a control misbehaves with it set as well as unset, the instrumentation
+    /// is exonerated and the bug is the app's or the platform's.
+    public static var isDisabled: Bool {
+        ProcessInfo.processInfo.environment["DEVICE_STALKER_DISABLE"] == "1"
+    }
+
     public static func activate() {
         guard !didActivate else { return }
+        guard !isDisabled else {
+            stalkerLog.notice("device-stalker DISABLED via DEVICE_STALKER_DISABLE=1 — no swizzle, no listener.")
+            return
+        }
         didActivate = true
         // `.notice` (not `.debug`) so this persists and shows in Console without
         // special log-level configuration. The point is that it stays
