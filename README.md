@@ -117,6 +117,48 @@ Three details that matter:
 **No host clock is involved anywhere in this.** Nothing depends on the device and
 the watching machine agreeing about time, which over USB they do not.
 
+## What it measures out at
+
+Numbers from real Simulator sessions against [`testbench/`](testbench), a
+wireframe app whose Clock screen renders `CADisplayLink.targetTimestamp` — so an
+extracted frame *states its own device timestamp* and accuracy is arithmetic
+rather than eyeballing.
+
+| | |
+|---|---|
+| frame placement error | **+1ms to +25ms**, i.e. within one frame at 60fps |
+| systematic bias | ~**+8ms**, exactly ffmpeg returning the frame at-or-after the seek |
+| slate detection | **2 of 2 found** in every session run so far |
+| measured timebase drift | −7ms over 41s · +4ms over 15s · −4ms over 301s |
+
+Cross-checked a second way, against a clock the pipeline has no access to: for a
+button that changes the screen 800ms after the touch, the app self-reported
+firing 827ms after the wire's `TAP` timestamp, and the video's ARMED→FIRED
+transition was bracketed between 0.80s and 0.85s. The pipeline agrees with the
+app's own clock, not merely with itself.
+
+**What a fixed capture delay would have done with the same data.** Four buttons
+that change the screen 0/100/300/800ms after the tap, six offsets extracted from
+one recording:
+
+| button | −0.10 | +0.05 | +0.15 | +0.35 | +0.60 | +0.90 |
+|---|---|---|---|---|---|---|
+| **0 ms** | FIRED | ARMED | FIRED | FIRED | FIRED | FIRED |
+| **100 ms** | FIRED | ARMED | FIRED | FIRED | FIRED | FIRED |
+| **300 ms** | FIRED | ARMED | ARMED | FIRED | FIRED | FIRED |
+| **800 ms** | ARMED | ARMED | ARMED | ARMED | ARMED | FIRED |
+
+Read the diagonal: the offset at which FIRED *first* appears is each button's
+actual latency, recovered from the video. A single screenshot gives you one cell
+of that table and no way to know which. At +0.05 you would conclude nothing ever
+fires; at +0.15, that two of the buttons are broken; at +0.90, that all four
+behave identically.
+
+The −0.10 column is the sharpest warning, and was not anticipated: it reads
+FIRED for three of the four buttons, because the *previous* tap's state was still
+on screen. **A single post-tap screenshot cannot distinguish "this tap caused it"
+from "the last one did."** A window can.
+
 ## Quickstart (iOS / SwiftUI, the validated path)
 
 Drop [`swift/DeviceStalker.swift`](swift/DeviceStalker.swift) into your app and
@@ -278,6 +320,39 @@ the marker has to land on.
 [`client/stalk.py`](client/stalk.py) switches modes on the header and shares one
 buffer between the two halves — necessary, because reading a line over-reads past
 the newline and those surplus bytes are usually the first bytes of the video.
+
+## The test bench
+
+[`testbench/`](testbench) is a wireframe app built to be *measurable* rather than
+pretty — the thing you point this at when changing the pipeline.
+
+```bash
+cd testbench && xcodegen generate
+xcodebuild -project StalkerBench.xcodeproj -scheme StalkerBench \
+  -destination "id=<udid>" -derivedDataPath ./build build
+xcrun simctl install <udid> build/Build/Products/Debug-iphonesimulator/StalkerBench.app
+SIMCTL_CHILD_DEVICE_STALKER_PORT=51821 xcrun simctl launch <udid> dev.devicestalker.bench
+```
+
+Three screens, each aimed at one thing the pipeline has to get right:
+
+- **Clock** — renders `CADisplayLink.targetTimestamp`, so every frame states the
+  time it was displayed. `targetTimestamp` and not `CACurrentMediaTime()` for the
+  same reason the slate is stamped in a `CATransaction` completion: it dates the
+  pixels, not the code. Without this the only way to check *when* an extracted
+  frame was taken is to trust the pipeline being tested, which is circular.
+- **Delays** — 0/100/300/800ms buttons; produces the table above.
+- **Regression** — one of every control the swizzle could plausibly break, each
+  with a counter. A counter that stops advancing while its control still looks
+  tappable is the signal.
+
+It has already earned its keep: the first human-driven session showed four
+touches landing dead on a toggle that never flipped. `DEVICE_STALKER_DISABLE=1`
+— which makes `activate()` a no-op so the *same build* can be A/B'd — showed the
+toggle still dead with the swizzle and listener entirely absent, exonerating the
+instrumentation. The real cause was `Toggle("", isOn:).labelsHidden()`, which
+draws a perfectly normal switch whose interactive region has collapsed. That is
+exactly the "looks tappable, isn't" failure a screenshot cannot show you.
 
 ## Tests
 
