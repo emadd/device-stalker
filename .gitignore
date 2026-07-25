@@ -6,3 +6,6 @@ session/
 *.png
 *.mp4
 !examples/*.png
+run*/
+testbench/build/
+.bench-udid

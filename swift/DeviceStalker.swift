@@ -64,6 +64,28 @@
 //  were committed for display, not when the code ran. The residual error is
 //  under one frame.
 //
+//  ── Threading contract ─────────────────────────────────────────────────────
+//
+//  **No wiring, event handling, or comms runs on the main thread.** One serial
+//  queue (`device-stalker.socket`) owns the listener, every connection, the
+//  inbound command buffer, all string formatting, and every byte sent. The main
+//  thread is entered *only* for work that is physically impossible anywhere else
+//  — reading a `UITouch`, painting the slate, driving `RPScreenRecorder`, reading
+//  window bounds — and it is left again immediately.
+//
+//  This matters most in the touch path, which runs inside UIKit's own event
+//  dispatch. Anything done there is done between the OS delivering a touch and
+//  the app being able to react to it. So the swizzle extracts three `Double`s
+//  from the `UITouch` (which must happen on main — `UITouch` is main-thread-only
+//  and UIKit recycles it the moment dispatch returns) and hands *those* to the
+//  socket queue. The formatting and the send happen there. An observer that
+//  formats strings inside `sendEvent` is doing per-touch main-thread work in the
+//  one place the whole design exists to keep clear.
+//
+//  The rule for anyone extending this: if you are about to add work to a
+//  main-thread hop, ask whether it needs UIKit. If it does not, it belongs on
+//  the socket queue.
+//
 //  ── Why the hook is a swizzle and not a SwiftUI gesture ────────────────────
 //
 //  The obvious approach — attach a passive `.simultaneousGesture(
@@ -134,10 +156,32 @@ public enum DeviceStalker {
     private static var didActivate = false
 
     /// Port the listener binds. Change here *and* in whatever is reading.
-    /// Deliberately a stable constant rather than something negotiated: when a
-    /// stale process squats it, the right move is to find and kill the squatter
-    /// (`lsof -nP -iTCP:51820`), not to renumber around it.
-    public static var port: UInt16 = 51820
+    ///
+    /// A stable default rather than something negotiated, because a discovered
+    /// port is one more thing to go wrong in the reader. But it is genuinely
+    /// only a *default*: **Simulator apps share the host's localhost**, so two
+    /// instrumented apps on two different simulators collide on it — which is
+    /// the normal case, not an exotic one, once there is a simulator per
+    /// project or per agent.
+    ///
+    /// So `DEVICE_STALKER_PORT` overrides it, and a per-project number is the
+    /// right answer when more than one instrumented app is alive at once:
+    ///
+    ///     xcrun simctl launch --console <udid> <bundle-id>   # inherits the env
+    ///     SIMCTL_CHILD_DEVICE_STALKER_PORT=51821 xcrun simctl launch …
+    ///
+    /// If the port is already taken the bind fails, the app runs perfectly
+    /// normally, and nothing broadcasts — so check the Console notice below
+    /// before concluding the instrumentation is broken. `lsof -nP -iTCP:51820`
+    /// names the squatter; kill it only after confirming it is a stale copy of
+    /// *your* app rather than another project's live session.
+    public static var port: UInt16 = {
+        if let raw = ProcessInfo.processInfo.environment["DEVICE_STALKER_PORT"],
+           let parsed = UInt16(raw) {
+            return parsed
+        }
+        return 51820
+    }()
 
     public static func activate() {
         guard !didActivate else { return }
@@ -185,7 +229,14 @@ final class StalkerSocketServer: @unchecked Sendable {
             let params = NWParameters.tcp
             params.allowLocalEndpointReuse = true
             guard let newListener = try? NWListener(using: params, on: nwPort) else {
-                stalkerLog.error("device-stalker failed to bind port \(port) — is something already on it?")
+                // Worth being wordy: a failed bind is invisible from the reader's
+                // side, where it looks exactly like instrumentation that was
+                // never compiled in. On the Simulator the usual cause is another
+                // instrumented app — possibly on a *different* simulator, since
+                // they all share the host's localhost — already holding it.
+                stalkerLog.error(
+                    "device-stalker FAILED to bind port \(port); no taps will be broadcast. Something else is on it — `lsof -nP -iTCP:\(port)`. Simulators share the host's localhost, so this may be another project's app on another simulator; set DEVICE_STALKER_PORT to a different number rather than killing it."
+                )
                 return
             }
             newListener.newConnectionHandler = { [weak self] connection in
@@ -257,7 +308,42 @@ final class StalkerSocketServer: @unchecked Sendable {
         inbound[id] = buffer
     }
 
-    /// Fire-and-forget to every connected reader. Safe from any thread.
+    /// The touch path's entry point. Takes primitives rather than a formatted
+    /// line specifically so that **no string formatting happens on the main
+    /// thread**: the caller is inside UIKit's event dispatch and has already
+    /// done the only part that cannot move (reading the recycled `UITouch`).
+    /// Everything from here — formatting, encoding, sending — is the socket
+    /// queue's problem.
+    func broadcastTouch(x: CGFloat, y: CGFloat, at timestamp: TimeInterval) {
+        queue.async { [connections] in
+            guard !connections.isEmpty else { return }
+            let line = "TAP x=\(String(format: "%.1f", x)) y=\(String(format: "%.1f", y))"
+                + " t=\(String(format: "%.4f", timestamp))\n"
+            let data = Data(line.utf8)
+            for (_, connection) in connections {
+                connection.send(content: data, completion: .contentProcessed { _ in })
+            }
+        }
+    }
+
+    /// Same contract as `broadcastTouch`: primitives in, formatting off-main.
+    func broadcastScreen(width: CGFloat, height: CGFloat,
+                         scale: CGFloat, at timestamp: TimeInterval) {
+        queue.async { [connections] in
+            guard !connections.isEmpty else { return }
+            let line = "SCREEN w=\(String(format: "%.1f", width))"
+                + " h=\(String(format: "%.1f", height))"
+                + " scale=\(String(format: "%.1f", scale))"
+                + " t=\(String(format: "%.4f", timestamp))\n"
+            let data = Data(line.utf8)
+            for (_, connection) in connections {
+                connection.send(content: data, completion: .contentProcessed { _ in })
+            }
+        }
+    }
+
+    /// Fire-and-forget to every connected reader. Safe from any thread; the
+    /// send itself always happens on the socket queue, never the caller's.
     func broadcast(_ line: String) {
         queue.async { [connections] in
             let data = Data((line + "\n").utf8)
@@ -327,12 +413,15 @@ private enum StalkerGeometry {
         }
     }
 
+    /// Reads the geometry on main because that is the only place UIKit will
+    /// hand it over, then leaves immediately — the formatting and the send are
+    /// the socket queue's, same as every other line.
     static func announce() {
         guard let window = StalkerWindows.keyWindow() else { return }
         let size = window.bounds.size
-        StalkerSocketServer.shared.broadcast(
-            "SCREEN w=\(String(format: "%.1f", size.width)) h=\(String(format: "%.1f", size.height))"
-            + " scale=\(String(format: "%.1f", window.screen.scale)) t=\(stalkerTime(CACurrentMediaTime()))"
+        StalkerSocketServer.shared.broadcastScreen(
+            width: size.width, height: size.height,
+            scale: window.screen.scale, at: CACurrentMediaTime()
         )
     }
 }
@@ -522,18 +611,24 @@ extension UIApplication {
         self.stalker_sendEvent(event)
         guard let touches = event.allTouches else { return }
         for touch in touches where touch.phase == .began {
+            // Read the three values off the touch and get out. `UITouch` is
+            // main-thread-only and UIKit recycles it as soon as dispatch
+            // returns, so this much genuinely cannot move — but it is also all
+            // that cannot move. Formatting and sending happen on the socket
+            // queue; see the threading contract in this file's header.
+            //
             // `location(in: nil)` — the touch's own window's coordinate space,
             // i.e. raw screen points, with no safe-area offset to account for.
-            let point = touch.location(in: nil)
+            //
             // `touch.timestamp`, not `CACurrentMediaTime()`. Both are seconds
             // since boot and directly comparable — including with the slate's —
             // but the touch carries the moment the touch actually occurred,
             // whereas reading the clock here dates the moment UIKit got round to
             // dispatching it. Under load those differ by more than a frame, and
             // a frame is the unit this whole design works in.
-            StalkerSocketServer.shared.broadcast(
-                "TAP x=\(String(format: "%.1f", point.x)) y=\(String(format: "%.1f", point.y))"
-                + " t=\(stalkerTime(touch.timestamp))"
+            let point = touch.location(in: nil)
+            StalkerSocketServer.shared.broadcastTouch(
+                x: point.x, y: point.y, at: touch.timestamp
             )
         }
     }

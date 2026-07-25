@@ -380,8 +380,13 @@ class SimctlRecorder:
     ReplayKit does not record in the Simulator. It is also the better one, since
     it captures at native resolution with no cost inside the app at all."""
 
-    def __init__(self, dest: Path) -> None:
+    def __init__(self, dest: Path, udid: str = "booted") -> None:
         self.dest = dest
+        # `booted` is only unambiguous when exactly one simulator is up, and
+        # running several at once is normal (one per project, or one per agent).
+        # Naming the device explicitly is the difference between recording your
+        # app and recording somebody else's.
+        self.udid = udid
         self.proc: subprocess.Popen | None = None
 
     def start(self) -> None:
@@ -389,7 +394,7 @@ class SimctlRecorder:
         if self.dest.exists():
             self.dest.unlink()
         self.proc = subprocess.Popen(
-            ["xcrun", "simctl", "io", "booted", "recordVideo",
+            ["xcrun", "simctl", "io", self.udid, "recordVideo",
              "--codec", "h264", "--force", str(self.dest)],
             stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
         )
@@ -481,7 +486,7 @@ def run_record(args) -> int:
     try:
         # ── start recording ───────────────────────────────────────────────────
         if args.sim:
-            simctl = SimctlRecorder(video_path)
+            simctl = SimctlRecorder(video_path, udid=args.udid)
             simctl.start()
             print(f"recording the Simulator → {video_path}", flush=True)
             # simctl takes a variable moment to actually begin capturing. The
@@ -703,6 +708,11 @@ def main() -> int:
 
     parser.add_argument("--out", type=Path,
                         help="session directory (required with --sim/--device)")
+    parser.add_argument("--udid", default="booted",
+                        help="which simulator to record with --sim. Defaults to "
+                             "'booted', which is ambiguous the moment more than "
+                             "one simulator is up — name the device when running "
+                             "several (xcrun simctl list devices booted)")
     parser.add_argument("--duration", type=float, default=None,
                         help="stop after N seconds instead of waiting for Ctrl-C")
     parser.add_argument("--offsets", type=parse_offsets, default=[-0.1, 0.2, 0.6],
