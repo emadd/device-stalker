@@ -1,0 +1,59 @@
+{
+  "" : {
+    "diagnostics" : "/Users/emadd/Documents/Projects/device-stalker/testbench/build-device/Build/Intermediates.noindex/StalkerBench.build/Debug-iphoneos/StalkerBench.build/Objects-normal/arm64/StalkerBench-primary.dia",
+    "emit-module-dependencies" : "/Users/emadd/Documents/Projects/device-stalker/testbench/build-device/Build/Intermediates.noindex/StalkerBench.build/Debug-iphoneos/StalkerBench.build/Objects-normal/arm64/StalkerBench-primary-emit-module.d",
+    "emit-module-diagnostics" : "/Users/emadd/Documents/Projects/device-stalker/testbench/build-device/Build/Intermediates.noindex/StalkerBench.build/Debug-iphoneos/StalkerBench.build/Objects-normal/arm64/StalkerBench-primary-emit-module.dia",
+    "pch" : "/Users/emadd/Documents/Projects/device-stalker/testbench/build-device/Build/Intermediates.noindex/StalkerBench.build/Debug-iphoneos/StalkerBench.build/Objects-normal/arm64/StalkerBench-primary-Bridging-header.pch",
+    "swift-dependencies" : "/Users/emadd/Documents/Projects/device-stalker/testbench/build-device/Build/Intermediates.noindex/StalkerBench.build/Debug-iphoneos/StalkerBench.build/Objects-normal/arm64/StalkerBench-primary.swiftdeps"
+  },
+  "/Users/emadd/Documents/Projects/device-stalker/swift/DeviceStalker.swift" : {
+    "const-values" : "/Users/emadd/Documents/Projects/device-stalker/testbench/build-device/Build/Intermediates.noindex/StalkerBench.build/Debug-iphoneos/StalkerBench.build/Objects-normal/arm64/DeviceStalker.swiftconstvalues",
+    "dependencies" : "/Users/emadd/Documents/Projects/device-stalker/testbench/build-device/Build/Intermediates.noindex/StalkerBench.build/Debug-iphoneos/StalkerBench.build/Objects-normal/arm64/DeviceStalker.d",
+    "diagnostics" : "/Users/emadd/Documents/Projects/device-stalker/testbench/build-device/Build/Intermediates.noindex/StalkerBench.build/Debug-iphoneos/StalkerBench.build/Objects-normal/arm64/DeviceStalker.dia",
+    "index-unit-output-path" : "/StalkerBench.build/Debug-iphoneos/StalkerBench.build/Objects-normal/arm64/DeviceStalker.o",
+    "llvm-bc" : "/Users/emadd/Documents/Projects/device-stalker/testbench/build-device/Build/Intermediates.noindex/StalkerBench.build/Debug-iphoneos/StalkerBench.build/Objects-normal/arm64/DeviceStalker.bc",
+    "object" : "/Users/emadd/Documents/Projects/device-stalker/testbench/build-device/Build/Intermediates.noindex/StalkerBench.build/Debug-iphoneos/StalkerBench.build/Objects-normal/arm64/DeviceStalker.o",
+    "swift-dependencies" : "/Users/emadd/Documents/Projects/device-stalker/testbench/build-device/Build/Intermediates.noindex/StalkerBench.build/Debug-iphoneos/StalkerBench.build/Objects-normal/arm64/DeviceStalker.swiftdeps",
+    "swiftmodule" : "/Users/emadd/Documents/Projects/device-stalker/testbench/build-device/Build/Intermediates.noindex/StalkerBench.build/Debug-iphoneos/StalkerBench.build/Objects-normal/arm64/DeviceStalker~partial.swiftmodule"
+  },
+  "/Users/emadd/Documents/Projects/device-stalker/testbench/StalkerBench/ClockView.swift" : {
+    "const-values" : "/Users/emadd/Documents/Projects/device-stalker/testbench/build-device/Build/Intermediates.noindex/StalkerBench.build/Debug-iphoneos/StalkerBench.build/Objects-normal/arm64/ClockView.swiftconstvalues",
+    "dependencies" : "/Users/emadd/Documents/Projects/device-stalker/testbench/build-device/Build/Intermediates.noindex/StalkerBench.build/Debug-iphoneos/StalkerBench.build/Objects-normal/arm64/ClockView.d",
+    "diagnostics" : "/Users/emadd/Documents/Projects/device-stalker/testbench/build-device/Build/Intermediates.noindex/StalkerBench.build/Debug-iphoneos/StalkerBench.build/Objects-normal/arm64/ClockView.dia",
+    "index-unit-output-path" : "/StalkerBench.build/Debug-iphoneos/StalkerBench.build/Objects-normal/arm64/ClockView.o",
+    "llvm-bc" : "/Users/emadd/Documents/Projects/device-stalker/testbench/build-device/Build/Intermediates.noindex/StalkerBench.build/Debug-iphoneos/StalkerBench.build/Objects-normal/arm64/ClockView.bc",
+    "object" : "/Users/emadd/Documents/Projects/device-stalker/testbench/build-device/Build/Intermediates.noindex/StalkerBench.build/Debug-iphoneos/StalkerBench.build/Objects-normal/arm64/ClockView.o",
+    "swift-dependencies" : "/Users/emadd/Documents/Projects/device-stalker/testbench/build-device/Build/Intermediates.noindex/StalkerBench.build/Debug-iphoneos/StalkerBench.build/Objects-normal/arm64/ClockView.swiftdeps",
+    "swiftmodule" : "/Users/emadd/Documents/Projects/device-stalker/testbench/build-device/Build/Intermediates.noindex/StalkerBench.build/Debug-iphoneos/StalkerBench.build/Objects-normal/arm64/ClockView~partial.swiftmodule"
+  },
+  "/Users/emadd/Documents/Projects/device-stalker/testbench/StalkerBench/DelaysView.swift" : {
+    "const-values" : "/Users/emadd/Documents/Projects/device-stalker/testbench/build-device/Build/Intermediates.noindex/StalkerBench.build/Debug-iphoneos/StalkerBench.build/Objects-normal/arm64/DelaysView.swiftconstvalues",
+    "dependencies" : "/Users/emadd/Documents/Projects/device-stalker/testbench/build-device/Build/Intermediates.noindex/StalkerBench.build/Debug-iphoneos/StalkerBench.build/Objects-normal/arm64/DelaysView.d",
+    "diagnostics" : "/Users/emadd/Documents/Projects/device-stalker/testbench/build-device/Build/Intermediates.noindex/StalkerBench.build/Debug-iphoneos/StalkerBench.build/Objects-normal/arm64/DelaysView.dia",
+    "index-unit-output-path" : "/StalkerBench.build/Debug-iphoneos/StalkerBench.build/Objects-normal/arm64/DelaysView.o",
+    "llvm-bc" : "/Users/emadd/Documents/Projects/device-stalker/testbench/build-device/Build/Intermediates.noindex/StalkerBench.build/Debug-iphoneos/StalkerBench.build/Objects-normal/arm64/DelaysView.bc",
+    "object" : "/Users/emadd/Documents/Projects/device-stalker/testbench/build-device/Build/Intermediates.noindex/StalkerBench.build/Debug-iphoneos/StalkerBench.build/Objects-normal/arm64/DelaysView.o",
+    "swift-dependencies" : "/Users/emadd/Documents/Projects/device-stalker/testbench/build-device/Build/Intermediates.noindex/StalkerBench.build/Debug-iphoneos/StalkerBench.build/Objects-normal/arm64/DelaysView.swiftdeps",
+    "swiftmodule" : "/Users/emadd/Documents/Projects/device-stalker/testbench/build-device/Build/Intermediates.noindex/StalkerBench.build/Debug-iphoneos/StalkerBench.build/Objects-normal/arm64/DelaysView~partial.swiftmodule"
+  },
+  "/Users/emadd/Documents/Projects/device-stalker/testbench/StalkerBench/RegressionView.swift" : {
+    "const-values" : "/Users/emadd/Documents/Projects/device-stalker/testbench/build-device/Build/Intermediates.noindex/StalkerBench.build/Debug-iphoneos/StalkerBench.build/Objects-normal/arm64/RegressionView.swiftconstvalues",
+    "dependencies" : "/Users/emadd/Documents/Projects/device-stalker/testbench/build-device/Build/Intermediates.noindex/StalkerBench.build/Debug-iphoneos/StalkerBench.build/Objects-normal/arm64/RegressionView.d",
+    "diagnostics" : "/Users/emadd/Documents/Projects/device-stalker/testbench/build-device/Build/Intermediates.noindex/StalkerBench.build/Debug-iphoneos/StalkerBench.build/Objects-normal/arm64/RegressionView.dia",
+    "index-unit-output-path" : "/StalkerBench.build/Debug-iphoneos/StalkerBench.build/Objects-normal/arm64/RegressionView.o",
+    "llvm-bc" : "/Users/emadd/Documents/Projects/device-stalker/testbench/build-device/Build/Intermediates.noindex/StalkerBench.build/Debug-iphoneos/StalkerBench.build/Objects-normal/arm64/RegressionView.bc",
+    "object" : "/Users/emadd/Documents/Projects/device-stalker/testbench/build-device/Build/Intermediates.noindex/StalkerBench.build/Debug-iphoneos/StalkerBench.build/Objects-normal/arm64/RegressionView.o",
+    "swift-dependencies" : "/Users/emadd/Documents/Projects/device-stalker/testbench/build-device/Build/Intermediates.noindex/StalkerBench.build/Debug-iphoneos/StalkerBench.build/Objects-normal/arm64/RegressionView.swiftdeps",
+    "swiftmodule" : "/Users/emadd/Documents/Projects/device-stalker/testbench/build-device/Build/Intermediates.noindex/StalkerBench.build/Debug-iphoneos/StalkerBench.build/Objects-normal/arm64/RegressionView~partial.swiftmodule"
+  },
+  "/Users/emadd/Documents/Projects/device-stalker/testbench/StalkerBench/StalkerBenchApp.swift" : {
+    "const-values" : "/Users/emadd/Documents/Projects/device-stalker/testbench/build-device/Build/Intermediates.noindex/StalkerBench.build/Debug-iphoneos/StalkerBench.build/Objects-normal/arm64/StalkerBenchApp.swiftconstvalues",
+    "dependencies" : "/Users/emadd/Documents/Projects/device-stalker/testbench/build-device/Build/Intermediates.noindex/StalkerBench.build/Debug-iphoneos/StalkerBench.build/Objects-normal/arm64/StalkerBenchApp.d",
+    "diagnostics" : "/Users/emadd/Documents/Projects/device-stalker/testbench/build-device/Build/Intermediates.noindex/StalkerBench.build/Debug-iphoneos/StalkerBench.build/Objects-normal/arm64/StalkerBenchApp.dia",
+    "index-unit-output-path" : "/StalkerBench.build/Debug-iphoneos/StalkerBench.build/Objects-normal/arm64/StalkerBenchApp.o",
+    "llvm-bc" : "/Users/emadd/Documents/Projects/device-stalker/testbench/build-device/Build/Intermediates.noindex/StalkerBench.build/Debug-iphoneos/StalkerBench.build/Objects-normal/arm64/StalkerBenchApp.bc",
+    "object" : "/Users/emadd/Documents/Projects/device-stalker/testbench/build-device/Build/Intermediates.noindex/StalkerBench.build/Debug-iphoneos/StalkerBench.build/Objects-normal/arm64/StalkerBenchApp.o",
+    "swift-dependencies" : "/Users/emadd/Documents/Projects/device-stalker/testbench/build-device/Build/Intermediates.noindex/StalkerBench.build/Debug-iphoneos/StalkerBench.build/Objects-normal/arm64/StalkerBenchApp.swiftdeps",
+    "swiftmodule" : "/Users/emadd/Documents/Projects/device-stalker/testbench/build-device/Build/Intermediates.noindex/StalkerBench.build/Debug-iphoneos/StalkerBench.build/Objects-normal/arm64/StalkerBenchApp~partial.swiftmodule"
+  }
+}

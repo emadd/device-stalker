@@ -1,0 +1,2 @@
+Target dependency graph (1 target)
+Target 'StalkerBench' in project 'StalkerBench' (no dependencies)

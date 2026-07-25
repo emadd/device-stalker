@@ -24,4 +24,7 @@ targets:
         INFOPLIST_KEY_UIStatusBarHidden: NO
         SWIFT_VERSION: "6.0"
         TARGETED_DEVICE_FAMILY: "1"
-        CODE_SIGNING_ALLOWED: NO
+        # Personal team, so the bench can go on a real phone — the ReplayKit
+        # half of device-stalker cannot be exercised in the Simulator at all.
+        DEVELOPMENT_TEAM: 3YLWGYTJST
+        CODE_SIGN_STYLE: Automatic

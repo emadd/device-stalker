@@ -184,8 +184,14 @@ class Session:
     taps: list[Tap] = field(default_factory=list)
     # Device timestamps of each slate, in the order the device reported them.
     syncs: list[float] = field(default_factory=list)
-    screen_w: float | None = None
-    screen_h: float | None = None
+    # (device_t, w, h) for every SCREEN line, in order. A *history*, not a
+    # single value: rotating the device mid-session changes the point space
+    # taps are reported in, so a tap has to be scaled by the geometry that was
+    # current *when it happened*. Using only the last SCREEN — which is what
+    # this did first — silently misplaces the marker on every tap made in the
+    # other orientation. Found on a real phone, which rotates; a Simulator
+    # driven by injected taps never does.
+    screens: list[tuple[float, float, float]] = field(default_factory=list)
     screen_scale: float | None = None
     video: bytes | None = None
     video_ext: str = "mp4"
@@ -194,7 +200,7 @@ class Session:
 
 _TAP_RE = re.compile(r"TAP x=(-?[\d.]+) y=(-?[\d.]+) t=([\d.]+)")
 _SYNC_RE = re.compile(r"SYNC t=([\d.]+)")
-_SCREEN_RE = re.compile(r"SCREEN w=([\d.]+) h=([\d.]+) scale=([\d.]+)")
+_SCREEN_RE = re.compile(r"SCREEN w=([\d.]+) h=([\d.]+) scale=([\d.]+)(?: t=([\d.]+))?")
 
 
 def consume(line: str, session: Session, echo: bool) -> None:
@@ -221,12 +227,16 @@ def consume(line: str, session: Session, echo: bool) -> None:
         return
 
     if m := _SCREEN_RE.match(line):
-        session.screen_w = float(m.group(1))
-        session.screen_h = float(m.group(2))
+        w, h = float(m.group(1)), float(m.group(2))
         session.screen_scale = float(m.group(3))
-        if echo:
-            print(f"  screen {session.screen_w:.0f}x{session.screen_h:.0f}pt "
-                  f"@{session.screen_scale:.0f}x", flush=True)
+        t = float(m.group(4)) if m.lastindex and m.lastindex >= 4 else 0.0
+        changed = not session.screens or (session.screens[-1][1], session.screens[-1][2]) != (w, h)
+        session.screens.append((t, w, h))
+        # Only announce a *change*. A phone in someone's hand posts orientation
+        # notifications constantly — including face-up/face-down, which do not
+        # alter the layout — and echoing each one buries the tap stream.
+        if echo and changed:
+            print(f"  screen {w:.0f}x{h:.0f}pt @{session.screen_scale:.0f}x", flush=True)
         return
 
     if line.startswith("REC ERROR") or line.startswith("ERR "):
@@ -626,9 +636,24 @@ def reconcile(video: Path, session: Session, out: Path, args) -> int:
               "--sync-delay.", file=sys.stderr)
         return 1
 
-    if session.screen_w is None:
+    if not session.screens:
         print("  ! the device never sent its screen size; frames will not be annotated",
               file=sys.stderr, flush=True)
+
+    def geometry_at(device_t: float) -> tuple[float, float] | None:
+        """The screen size in force when this tap happened, not the final one."""
+        current = None
+        for t, w, h in session.screens:
+            if t <= device_t or current is None:
+                current = (w, h)
+            else:
+                break
+        return current
+
+    orientations = {(w, h) for _, w, h in session.screens}
+    if len(orientations) > 1:
+        print(f"  the device rotated during the session ({len(orientations)} orientations); "
+              f"each tap is scaled by the geometry current at its own timestamp", flush=True)
 
     offsets = args.offsets
     frames_dir = out / "frames"
@@ -657,8 +682,9 @@ def reconcile(video: Path, session: Session, out: Path, args) -> int:
             if not extract_frame(video, at, dest):
                 continue
             written += 1
-            if session.screen_w and session.screen_h:
-                marked = annotate(dest, tap.x, tap.y, session.screen_w, session.screen_h)
+            geom = geometry_at(tap.device_t)
+            if geom:
+                marked = annotate(dest, tap.x, tap.y, geom[0], geom[1])
                 if not marked and not warned_no_pillow:
                     print("  (Pillow not installed — frames saved without the touch "
                           "marker; pip install Pillow)", file=sys.stderr, flush=True)
@@ -671,8 +697,8 @@ def reconcile(video: Path, session: Session, out: Path, args) -> int:
         "clock": how,
         "slates_device_t": [round(s, 4) for s in session.syncs],
         "slates_video_t": [round(s, 4) for s in slates],
-        "screen": {"w": session.screen_w, "h": session.screen_h,
-                   "scale": session.screen_scale},
+        "screen_scale": session.screen_scale,
+        "screens": [{"device_t": round(t, 4), "w": w, "h": h} for t, w, h in session.screens],
         "offsets": offsets,
         "taps": manifest,
     }

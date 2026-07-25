@@ -251,7 +251,29 @@ final class StalkerSocketServer: @unchecked Sendable {
             guard listener == nil, let nwPort = NWEndpoint.Port(rawValue: port) else { return }
             let params = NWParameters.tcp
             params.allowLocalEndpointReuse = true
-            guard let newListener = try? NWListener(using: params, on: nwPort) else {
+            // **Loopback only.** Without this `NWListener` binds every
+            // interface (`lsof` shows `TCP *:51820`), which on the Simulator
+            // merely looks like the host's localhost — but on a physical device
+            // on Wi-Fi it means anyone on the network can connect, receive every
+            // touch coordinate, and start a screen recording. For a tool whose
+            // entire premise is consent that is not a footnote, it is a hole.
+            //
+            // Costs nothing: `iproxy` reaches the device through usbmuxd, which
+            // connects to 127.0.0.1 *on the device*, so the documented physical-
+            // device path works unchanged. Anything that genuinely needs to
+            // reach this from another machine should be forwarding a port, not
+            // finding it exposed.
+            //
+            // `requiredInterfaceType = .loopback` does NOT do this — it was
+            // tried first and `lsof` still reported `TCP *:51820`. It constrains
+            // which interface traffic may use, not which address is bound.
+            // Pinning `requiredLocalEndpoint` is what actually restricts the
+            // bind, and the port then comes from the endpoint rather than from
+            // `NWListener(on:)`.
+            params.requiredLocalEndpoint = NWEndpoint.hostPort(
+                host: .ipv4(.loopback), port: nwPort
+            )
+            guard let newListener = try? NWListener(using: params) else {
                 // Worth being wordy: a failed bind is invisible from the reader's
                 // side, where it looks exactly like instrumentation that was
                 // never compiled in. On the Simulator the usual cause is another
@@ -297,7 +319,7 @@ final class StalkerSocketServer: @unchecked Sendable {
             // space they are in — it has to scale points onto video pixels, and
             // it cannot ask. Volunteer it on connect, and again whenever it
             // changes. Hops to main because reading window geometry is UIKit.
-            DispatchQueue.main.async { StalkerGeometry.announce() }
+            DispatchQueue.main.async { StalkerGeometry.announce(force: true) }
         }
     }
 
@@ -436,12 +458,25 @@ private enum StalkerGeometry {
         }
     }
 
+    /// Last size announced, so unchanged repeats can be dropped.
+    private static var lastAnnounced: CGSize?
+
     /// Reads the geometry on main because that is the only place UIKit will
     /// hand it over, then leaves immediately — the formatting and the send are
     /// the socket queue's, same as every other line.
-    static func announce() {
+    ///
+    /// `force` is for the connect-time announce, which must go out even though
+    /// nothing has changed — a reader that just attached has no geometry at all.
+    static func announce(force: Bool = false) {
         guard let window = StalkerWindows.keyWindow() else { return }
         let size = window.bounds.size
+        // A phone in someone's hand posts `orientationDidChangeNotification`
+        // constantly, including face-up and face-down, which do not change the
+        // layout at all. Measured on a real device: dozens of identical SCREEN
+        // lines in a one-minute session, burying the tap stream they share with.
+        // Only a genuine change is worth a line.
+        if !force, let last = lastAnnounced, last == size { return }
+        lastAnnounced = size
         StalkerSocketServer.shared.broadcastScreen(
             width: size.width, height: size.height,
             scale: window.screen.scale, at: CACurrentMediaTime()
@@ -461,28 +496,6 @@ private enum StalkerWindows {
     static func keyWindow() -> UIWindow? {
         guard let scene = scene() else { return nil }
         return scene.windows.first(where: \.isKeyWindow) ?? scene.windows.first
-    }
-
-    /// Passthrough overlay window for the slate — created once, floated above
-    /// everything including sheets and alerts, and permanently non-interactive so
-    /// it can never intercept a touch (the same non-interference contract the
-    /// swizzle honours). `isUserInteractionEnabled = false` on the *window* is
-    /// what makes UIKit's hit-testing skip it entirely; no `hitTest` override
-    /// needed.
-    private static var overlay: UIWindow?
-
-    static func overlayWindow() -> UIWindow? {
-        if let overlay { return overlay }
-        guard let scene = scene() else { return nil }
-        let window = UIWindow(windowScene: scene)
-        window.windowLevel = .alert + 1
-        window.backgroundColor = .clear
-        window.isUserInteractionEnabled = false
-        window.isHidden = false
-        window.rootViewController = UIViewController()
-        window.rootViewController?.view.backgroundColor = .clear
-        overlay = window
-        return window
     }
 }
 
@@ -505,7 +518,23 @@ private enum StalkerSlate {
     private static let duration: TimeInterval = 0.25
 
     static func flash() {
-        guard let window = StalkerWindows.overlayWindow() else {
+        // **The app's own key window, not a separate overlay window.**
+        //
+        // Measured on a physical iPhone: `RPScreenRecorder` does not capture a
+        // `UIWindow` the app floats above its own at `.alert + 1`. The slate
+        // rendered — the CATransaction completion fired and `SYNC` went out —
+        // and a scan of the resulting 100s recording found zero magenta pixels
+        // anywhere. ReplayKit records the app's main window content, and an
+        // extra window is simply not in it. The whole clock-sync scheme depends
+        // on the slate being *in the file*, so it has to go where the recorder
+        // is looking.
+        //
+        // The overlay window survives for nothing else now and is gone. Adding
+        // the slate as a plain subview of the key window is inert: an explicit
+        // frame rather than autolayout, so it cannot disturb the app's own
+        // layout, and `isUserInteractionEnabled = false` so it cannot take a
+        // touch — the same non-interference contract the swizzle honours.
+        guard let window = StalkerWindows.keyWindow() else {
             StalkerSocketServer.shared.broadcast("ERR no window to draw the slate on")
             return
         }

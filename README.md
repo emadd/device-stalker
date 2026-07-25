@@ -124,12 +124,20 @@ wireframe app whose Clock screen renders `CADisplayLink.targetTimestamp` — so 
 extracted frame *states its own device timestamp* and accuracy is arithmetic
 rather than eyeballing.
 
-| | |
-|---|---|
-| frame placement error | **+1ms to +25ms**, i.e. within one frame at 60fps |
-| systematic bias | ~**+8ms**, exactly ffmpeg returning the frame at-or-after the seek |
-| slate detection | **2 of 2 found** in every session run so far |
-| measured timebase drift | −7ms over 41s · +4ms over 15s · −4ms over 301s |
+| | Simulator (`simctl`) | Physical device (ReplayKit) |
+|---|---|---|
+| frame placement error | **+1 to +25ms** | **+29 to +46ms** |
+| systematic bias | ~**+8ms** | ~**+39ms** |
+| spread around the bias | ±8ms | ±8ms |
+| recording | native 1206×2622, 60fps | downscaled 884×1920, ~46fps |
+| slate detection | 2 of 2, every run | 2 of 2, once drawn in the right window |
+| measured timebase drift | −7ms/41s · +4ms/15s · −4ms/301s | +2ms/58s |
+
+On both, the **spread** is frame quantization — ±8ms is half a frame. What differs
+is the bias. The Simulator's ~+8ms is just ffmpeg returning the frame at-or-after
+the seek. The device's ~+39ms is that plus ReplayKit's capture pipeline lagging
+the display commit that the slate timestamps. Both are under two frames, and both
+are consistent enough to subtract if you need better.
 
 Cross-checked a second way, against a clock the pipeline has no access to: for a
 button that changes the screen 800ms after the touch, the app self-reported
@@ -222,6 +230,36 @@ frames per tap; `--offsets 0.3` gives one and reproduces the old behaviour.
 ReplayKit does not record in the Simulator, so this split is forced rather than
 chosen — but it is also the better arrangement. On the Simulator, `simctl`
 captures at native resolution and costs the app under test literally nothing.
+
+### What a physical device taught us that the Simulator could not
+
+Every one of these was invisible until the code ran on a real phone:
+
+- **⚠️ ReplayKit does not capture a separate `UIWindow`.** The slate was drawn in
+  an overlay window floated at `.alert + 1`, which works fine under `simctl`
+  (it records the whole screen). On device it rendered — the `CATransaction`
+  completion fired and `SYNC` went out — and a scan of the resulting 100s
+  recording found **zero magenta pixels**. ReplayKit records the app's main
+  window content, full stop. The slate now goes in the key window, and the
+  overlay window is gone.
+- **⚠️ The listener was never localhost-only**, despite the source saying so.
+  `NWListener` binds every interface (`lsof` confirms `TCP *:51820`). On the
+  Simulator that merely looks like the host's loopback; on a phone on Wi-Fi it
+  means anyone on the network can take the tap stream and start a recording.
+  Fixed by pinning `requiredLocalEndpoint` to `127.0.0.1` — note that
+  `requiredInterfaceType = .loopback` does **not** do this, which was the first
+  thing tried. `iproxy` is unaffected, since usbmuxd connects to the device's own
+  loopback.
+- **A phone rotates.** Mid-session the wire went `402x874` → `874x402` → back.
+  Tap coordinates are in the point space current *at that moment*, so the client
+  now keeps a `SCREEN` history and scales each tap by the geometry in force when
+  it happened. Using only the last one silently misplaces every marker made in
+  the other orientation.
+- **A phone in a hand posts orientation notifications constantly**, including
+  face-up/face-down, which change no layout. Dozens of identical `SCREEN` lines
+  buried the tap stream. Now only genuine changes are announced.
+- **`iproxy` needs USB.** `devicectl` will happily report a Wi-Fi-paired device as
+  `connected` while `idevice_id -l` stays empty and `iproxy` cannot see it at all.
 
 Two things about the device path specifically:
 
